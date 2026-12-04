@@ -43,3 +43,5 @@ Both projects are covered by 36 pytest tests in `tests/`:
 pip install pytest
 python -m pytest tests/ -q
 ```
+
+See [CHANGELOG.md](./CHANGELOG.md) for what changed in each version.
