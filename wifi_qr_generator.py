@@ -62,6 +62,8 @@ def build_wifi_payload(
     """
     if not ssid or not ssid.strip():
         raise ValueError("SSID must not be empty")
+    if any(ord(char) < 32 or ord(char) == 127 for char in ssid):
+        raise ValueError("SSID must not contain control characters")
     if len(ssid.encode("utf-8")) > 32:
         raise ValueError("SSID must be at most 32 octets")
     security = _CANONICAL.get(security.upper(), security.upper())
@@ -73,6 +75,8 @@ def build_wifi_payload(
         raise ValueError("an open (nopass) network must not have a password")
     if security != "nopass" and not password:
         raise ValueError(f"a {security} network requires a password")
+    if any(ord(char) < 32 or ord(char) == 127 for char in password):
+        raise ValueError("password must not contain control characters")
     if security == "WEP" and not _is_valid_wep_key(password):
         raise ValueError(
             "a WEP key must be 5 or 13 ASCII characters, "

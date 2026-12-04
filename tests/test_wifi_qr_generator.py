@@ -67,6 +67,13 @@ def test_password_rules():
         build_wifi_payload("Net", "pw", security="nopass")
 
 
+def test_control_characters_rejected():
+    with pytest.raises(ValueError):
+        build_wifi_payload("My\nNet", "password1")
+    with pytest.raises(ValueError):
+        build_wifi_payload("Net", "pass\tword1")
+
+
 def test_wpa_password_length():
     assert build_wifi_payload("Net", "12345678")
     assert build_wifi_payload("Net", "a" * 63)
