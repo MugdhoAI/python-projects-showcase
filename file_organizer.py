@@ -98,6 +98,22 @@ def plan_moves(
     return moves
 
 
+def _prune_empty_directories(directory: Path, parents: set[Path]) -> None:
+    """Remove directories in *parents* that the organize just emptied.
+
+    Parents are tried deepest first so a chain of emptied folders is
+    removed bottom up. The top directory itself is never removed, and
+    a directory that still holds files is left alone.
+    """
+    for parent in sorted(parents, key=lambda path: len(path.parts), reverse=True):
+        if parent == directory:
+            continue
+        try:
+            parent.rmdir()
+        except OSError:
+            continue
+
+
 def organize_directory(
     directory: Path,
     dry_run: bool = False,
@@ -108,8 +124,8 @@ def organize_directory(
 
     With ``dry_run=True`` nothing is created or moved; the planned moves
     are returned instead. With ``recursive=True`` files in subfolders
-    are organized too. Hidden files are skipped unless ``include_hidden``
-    is True.
+    are organized too, and folders left empty by the moves are removed.
+    Hidden files are skipped unless ``include_hidden`` is True.
 
     Raises:
         NotADirectoryError: if *directory* does not exist or is not a folder.
@@ -123,6 +139,7 @@ def organize_directory(
     for source, destination in moves:
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(str(source), str(destination))
+    _prune_empty_directories(directory, {source.parent for source, _ in moves})
     return moves
 
 

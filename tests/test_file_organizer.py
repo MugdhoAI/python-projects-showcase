@@ -102,6 +102,33 @@ def test_missing_directory_rejected(tmp_path):
         organize_directory(tmp_path / "does-not-exist")
 
 
+def test_recursive_removes_directories_left_empty(tmp_path):
+    (tmp_path / "nested" / "deep").mkdir(parents=True)
+    (tmp_path / "nested" / "photo.png").write_text("x", encoding="utf-8")
+    (tmp_path / "nested" / "deep" / "notes.txt").write_text("x", encoding="utf-8")
+    organize_directory(tmp_path, recursive=True)
+    assert not (tmp_path / "nested").exists()
+    assert (tmp_path / "Images" / "photo.png").is_file()
+    assert (tmp_path / "Documents" / "notes.txt").is_file()
+
+
+def test_recursive_keeps_directories_that_still_hold_files(tmp_path):
+    (tmp_path / "nested").mkdir()
+    (tmp_path / "nested" / "photo.png").write_text("x", encoding="utf-8")
+    (tmp_path / "nested" / ".keep").write_text("x", encoding="utf-8")
+    organize_directory(tmp_path, recursive=True)
+    assert (tmp_path / "nested").is_dir()
+    assert (tmp_path / "nested" / ".keep").is_file()
+    assert (tmp_path / "Images" / "photo.png").is_file()
+
+
+def test_dry_run_keeps_empty_directories(tmp_path):
+    (tmp_path / "nested").mkdir()
+    (tmp_path / "nested" / "photo.png").write_text("x", encoding="utf-8")
+    organize_directory(tmp_path, dry_run=True, recursive=True)
+    assert (tmp_path / "nested" / "photo.png").is_file()
+
+
 def test_recursive_organizes_nested_files(tmp_path):
     (tmp_path / "nested" / "deep").mkdir(parents=True)
     (tmp_path / "nested" / "photo.png").write_text("x", encoding="utf-8")
