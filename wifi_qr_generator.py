@@ -56,8 +56,9 @@ def build_wifi_payload(
 
     Raises:
         ValueError: if the SSID is empty or longer than 32 octets, the
-            security type is unknown, or a password is supplied for an
-            open network (or missing for a secured one).
+            security type is unknown, a WPA password is shorter than 8
+            or longer than 63 characters, or a password is supplied for
+            an open network (or missing for a secured one).
     """
     if not ssid or not ssid.strip():
         raise ValueError("SSID must not be empty")
@@ -77,6 +78,8 @@ def build_wifi_payload(
             "a WEP key must be 5 or 13 ASCII characters, "
             "or 10 or 26 hex digits"
         )
+    if security == "WPA" and not 8 <= len(password) <= 63:
+        raise ValueError("a WPA password must be 8 to 63 characters")
 
     fields = [f"T:{security}", f"S:{escape_wifi_value(ssid)}"]
     if security != "nopass":

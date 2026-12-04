@@ -18,14 +18,14 @@ def test_open_network_has_no_password_field():
 
 
 def test_hidden_network_flag():
-    assert ";H:true;;" in build_wifi_payload("Net", "pw", hidden=True)
+    assert ";H:true;;" in build_wifi_payload("Net", "password1", hidden=True)
 
 
 def test_special_characters_are_escaped():
     assert escape_wifi_value('a;b,c"d:e\\f') == 'a\\;b\\,c\\"d\\:e\\\\f'
-    payload = build_wifi_payload("My;Net", "p:ss")
+    payload = build_wifi_payload("My;Net", "p:ssword1")
     assert "S:My\\;Net" in payload
-    assert "P:p\\:ss" in payload
+    assert "P:p\\:ssword1" in payload
 
 
 def test_empty_ssid_rejected():
@@ -34,9 +34,9 @@ def test_empty_ssid_rejected():
 
 
 def test_ssid_length_limit():
-    assert build_wifi_payload("a" * 32, "pw").startswith("WIFI:T:WPA;S:")
+    assert build_wifi_payload("a" * 32, "password1").startswith("WIFI:T:WPA;S:")
     with pytest.raises(ValueError):
-        build_wifi_payload("a" * 33, "pw")
+        build_wifi_payload("a" * 33, "password1")
 
 
 def test_unknown_security_rejected():
@@ -67,8 +67,17 @@ def test_password_rules():
         build_wifi_payload("Net", "pw", security="nopass")
 
 
+def test_wpa_password_length():
+    assert build_wifi_payload("Net", "12345678")
+    assert build_wifi_payload("Net", "a" * 63)
+    with pytest.raises(ValueError):
+        build_wifi_payload("Net", "short")
+    with pytest.raises(ValueError):
+        build_wifi_payload("Net", "a" * 64)
+
+
 def test_security_is_case_insensitive():
-    assert build_wifi_payload("Net", "pw", security="wpa").startswith("WIFI:T:WPA;")
+    assert build_wifi_payload("Net", "password1", security="wpa").startswith("WIFI:T:WPA;")
 
 
 def test_cli_prints_payload(capsys):
