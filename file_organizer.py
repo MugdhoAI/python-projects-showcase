@@ -3,7 +3,9 @@
 Files are grouped by extension into Images, Documents, Audio, Video,
 Archives, Code, and Other. Subdirectories are left alone, existing files
 are never overwritten (a numeric suffix is added instead), and a dry run
-mode reports the planned moves without touching anything.
+mode reports the planned moves without touching anything. Hidden files
+(names starting with a dot) are left alone unless --include-hidden is
+passed, so organizing a folder never sweeps up its .env or .gitignore.
 """
 
 from __future__ import annotations
@@ -64,11 +66,14 @@ def _already_organized(directory: Path, path: Path) -> bool:
     )
 
 
-def plan_moves(directory: Path, recursive: bool = False) -> list[tuple[Path, Path]]:
+def plan_moves(
+    directory: Path, recursive: bool = False, include_hidden: bool = False
+) -> list[tuple[Path, Path]]:
     """Return the (source, destination) moves organizing *directory* would make.
 
     With ``recursive=True`` files in subfolders are moved up into the top
     level category folders too, except files that are already organized.
+    Hidden files are skipped unless ``include_hidden`` is True.
     """
     directory = Path(directory)
     if recursive:
@@ -79,6 +84,8 @@ def plan_moves(directory: Path, recursive: bool = False) -> list[tuple[Path, Pat
     planned: set[Path] = set()
     for entry in entries:
         if not entry.is_file():
+            continue
+        if not include_hidden and entry.name.startswith("."):
             continue
         if recursive and _already_organized(directory, entry):
             continue
@@ -92,13 +99,17 @@ def plan_moves(directory: Path, recursive: bool = False) -> list[tuple[Path, Pat
 
 
 def organize_directory(
-    directory: Path, dry_run: bool = False, recursive: bool = False
+    directory: Path,
+    dry_run: bool = False,
+    recursive: bool = False,
+    include_hidden: bool = False,
 ) -> list[tuple[Path, Path]]:
     """Move files in *directory* into category folders and return the moves.
 
     With ``dry_run=True`` nothing is created or moved; the planned moves
     are returned instead. With ``recursive=True`` files in subfolders
-    are organized too.
+    are organized too. Hidden files are skipped unless ``include_hidden``
+    is True.
 
     Raises:
         NotADirectoryError: if *directory* does not exist or is not a folder.
@@ -106,7 +117,7 @@ def organize_directory(
     directory = Path(directory)
     if not directory.is_dir():
         raise NotADirectoryError(f"not a directory: {directory}")
-    moves = plan_moves(directory, recursive=recursive)
+    moves = plan_moves(directory, recursive=recursive, include_hidden=include_hidden)
     if dry_run:
         return moves
     for source, destination in moves:
@@ -126,11 +137,19 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="organize files in subfolders too",
     )
+    parser.add_argument(
+        "--include-hidden",
+        action="store_true",
+        help="also organize hidden files (names starting with a dot)",
+    )
     args = parser.parse_args(argv)
 
     try:
         moves = organize_directory(
-            Path(args.directory), dry_run=args.dry_run, recursive=args.recursive
+            Path(args.directory),
+            dry_run=args.dry_run,
+            recursive=args.recursive,
+            include_hidden=args.include_hidden,
         )
     except NotADirectoryError as exc:
         print(f"error: {exc}", file=sys.stderr)

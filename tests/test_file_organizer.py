@@ -38,6 +38,29 @@ def test_organize_moves_files_into_categories(tmp_path):
     assert (tmp_path / "Other" / "d.bin").is_file()
 
 
+def test_hidden_files_are_skipped_by_default(tmp_path):
+    make_files(tmp_path, [".env", "a.png"])
+    moves = organize_directory(tmp_path)
+    assert len(moves) == 1
+    assert (tmp_path / ".env").is_file()
+    assert (tmp_path / "Images" / "a.png").is_file()
+
+
+def test_include_hidden_organizes_hidden_files(tmp_path):
+    make_files(tmp_path, [".env", "a.png"])
+    moves = organize_directory(tmp_path, include_hidden=True)
+    assert len(moves) == 2
+    assert (tmp_path / "Other" / ".env").is_file()
+    assert (tmp_path / "Images" / "a.png").is_file()
+
+
+def test_cli_include_hidden_flag(tmp_path, capsys):
+    make_files(tmp_path, [".env"])
+    assert main([str(tmp_path), "--include-hidden"]) == 0
+    assert (tmp_path / "Other" / ".env").is_file()
+    assert "1 file(s) organized" in capsys.readouterr().out
+
+
 def test_dry_run_changes_nothing(tmp_path):
     make_files(tmp_path, ["a.png"])
     moves = organize_directory(tmp_path, dry_run=True)
