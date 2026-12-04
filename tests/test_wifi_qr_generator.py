@@ -1,6 +1,8 @@
+import sys
+
 import pytest
 
-from wifi_qr_generator import build_wifi_payload, escape_wifi_value, main
+from wifi_qr_generator import build_wifi_payload, escape_wifi_value, main, save_qr_png
 
 
 def test_wpa_payload():
@@ -90,6 +92,14 @@ def test_security_is_case_insensitive():
 def test_cli_prints_payload(capsys):
     assert main(["HomeNet", "secret123"]) == 0
     assert "WIFI:T:WPA;S:HomeNet;P:secret123;H:false;;" in capsys.readouterr().out
+
+
+def test_save_qr_png_without_qrcode(monkeypatch, tmp_path):
+    monkeypatch.setitem(sys.modules, "qrcode", None)
+    with pytest.raises(RuntimeError, match="qrcode"):
+        save_qr_png(
+            "WIFI:T:WPA;S:Net;P:password1;H:false;;", str(tmp_path / "out.png")
+        )
 
 
 def test_cli_reports_bad_input(capsys):
