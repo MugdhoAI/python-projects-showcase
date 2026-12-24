@@ -85,6 +85,14 @@ def test_wpa_password_length():
         build_wifi_payload("Net", "a" * 64)
 
 
+def test_wpa_password_must_be_printable_ascii():
+    assert build_wifi_payload("Net", "pass word!")
+    with pytest.raises(ValueError):
+        build_wifi_payload("Net", "pässword1")
+    with pytest.raises(ValueError):
+        build_wifi_payload("Net", "password\x7f1")
+
+
 def test_security_is_case_insensitive():
     assert build_wifi_payload("Net", "password1", security="wpa").startswith("WIFI:T:WPA;")
 

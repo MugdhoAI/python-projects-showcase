@@ -84,6 +84,8 @@ def build_wifi_payload(
         )
     if security == "WPA" and not 8 <= len(password) <= 63:
         raise ValueError("a WPA password must be 8 to 63 characters")
+    if security == "WPA" and not all(32 <= ord(char) <= 126 for char in password):
+        raise ValueError("a WPA password must be printable ASCII characters")
 
     fields = [f"T:{security}", f"S:{escape_wifi_value(ssid)}"]
     if security != "nopass":
