@@ -18,13 +18,14 @@ from pathlib import Path
 
 CATEGORIES: dict[str, set[str]] = {
     "Images": {".jpg", ".jpeg", ".png", ".gif", ".bmp", ".svg", ".webp",
-               ".tif", ".tiff", ".ico", ".heic"},
+               ".tif", ".tiff", ".ico", ".heic", ".avif"},
     "Documents": {".pdf", ".doc", ".docx", ".txt", ".md", ".odt", ".rtf",
                   ".xls", ".xlsx", ".ppt", ".pptx", ".csv", ".epub"},
-    "Audio": {".mp3", ".wav", ".flac", ".ogg", ".m4a", ".aac"},
-    "Video": {".mp4", ".mkv", ".mov", ".avi", ".webm", ".flv", ".wmv"},
-    "Archives": {".zip", ".tar", ".gz", ".bz2", ".xz", ".7z", ".rar"},
-    "Code": {".py", ".js", ".ts", ".html", ".css", ".json", ".c", ".cpp", ".java"},
+    "Audio": {".mp3", ".wav", ".flac", ".ogg", ".m4a", ".aac", ".opus"},
+    "Video": {".mp4", ".mkv", ".mov", ".avi", ".webm", ".flv", ".wmv", ".m4v"},
+    "Archives": {".zip", ".tar", ".gz", ".bz2", ".xz", ".7z", ".rar", ".zst"},
+    "Code": {".py", ".js", ".ts", ".html", ".css", ".json", ".c", ".cpp", ".java",
+             ".rs", ".go", ".sh"},
 }
 
 DEFAULT_CATEGORY = "Other"

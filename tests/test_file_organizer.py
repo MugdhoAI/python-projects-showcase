@@ -26,6 +26,13 @@ def test_get_category_by_extension():
     assert get_category(Path("icon.ico")) == "Images"
     assert get_category(Path("voice.aac")) == "Audio"
     assert get_category(Path("movie.flv")) == "Video"
+    assert get_category(Path("photo.avif")) == "Images"
+    assert get_category(Path("voice.opus")) == "Audio"
+    assert get_category(Path("clip.m4v")) == "Video"
+    assert get_category(Path("backup.zst")) == "Archives"
+    assert get_category(Path("main.rs")) == "Code"
+    assert get_category(Path("main.go")) == "Code"
+    assert get_category(Path("setup.sh")) == "Code"
 
 
 def test_organize_moves_files_into_categories(tmp_path):
