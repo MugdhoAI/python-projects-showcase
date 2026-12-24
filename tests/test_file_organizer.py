@@ -240,6 +240,17 @@ def test_cli_missing_directory_returns_error(tmp_path, capsys):
     assert "error:" in capsys.readouterr().err
 
 
+def test_cli_move_failure_returns_error(tmp_path, monkeypatch, capsys):
+    import file_organizer
+
+    def fail(*args, **kwargs):
+        raise PermissionError("permission denied")
+
+    monkeypatch.setattr(file_organizer, "organize_directory", fail)
+    assert main([str(tmp_path)]) == 2
+    assert "error: permission denied" in capsys.readouterr().err
+
+
 def test_recursive_dry_run_changes_nothing(tmp_path):
     (tmp_path / "nested").mkdir()
     (tmp_path / "nested" / "photo.png").write_text("x", encoding="utf-8")

@@ -172,7 +172,7 @@ def main(argv: list[str] | None = None) -> int:
             recursive=args.recursive,
             include_hidden=args.include_hidden,
         )
-    except NotADirectoryError as exc:
+    except (NotADirectoryError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     for source, destination in moves:
