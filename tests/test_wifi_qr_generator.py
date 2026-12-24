@@ -110,6 +110,17 @@ def test_save_qr_png_without_qrcode(monkeypatch, tmp_path):
         )
 
 
+def test_cli_reports_unwritable_output(monkeypatch, capsys):
+    import wifi_qr_generator
+
+    def fail(payload, output_path):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(wifi_qr_generator, "save_qr_png", fail)
+    assert main(["HomeNet", "secret123", "--output", "wifi.png"]) == 2
+    assert "error: disk full" in capsys.readouterr().err
+
+
 def test_cli_reports_bad_input(capsys):
     assert main(["", "pw"]) == 2
     assert "error:" in capsys.readouterr().err

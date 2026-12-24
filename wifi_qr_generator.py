@@ -127,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.output:
             save_qr_png(payload, args.output)
             print(f"Saved QR code to {args.output}")
-    except (ValueError, RuntimeError) as exc:
+    except (ValueError, RuntimeError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     print(payload)
