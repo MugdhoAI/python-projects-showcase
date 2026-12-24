@@ -59,11 +59,8 @@ def unique_destination(destination: Path, taken: set[Path] | None = None) -> Pat
 
 
 def _already_organized(directory: Path, path: Path) -> bool:
-    """Return True if *path* already sits in a top level category folder."""
-    return (
-        path.parent.parent == directory
-        and path.parent.name in set(CATEGORIES) | {DEFAULT_CATEGORY}
-    )
+    """Return True if *path* already sits in its own category folder."""
+    return path.parent.parent == directory and path.parent.name == get_category(path)
 
 
 def plan_moves(

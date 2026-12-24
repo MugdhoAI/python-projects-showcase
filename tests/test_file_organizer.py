@@ -172,6 +172,16 @@ def test_recursive_leaves_already_organized_files(tmp_path):
     assert (tmp_path / "Images" / "new.png").is_file()
 
 
+def test_recursive_resorts_files_in_the_wrong_category(tmp_path):
+    (tmp_path / "Images").mkdir()
+    (tmp_path / "Images" / "notes.txt").write_text("x", encoding="utf-8")
+    (tmp_path / "Images" / "done.png").write_text("x", encoding="utf-8")
+    moves = organize_directory(tmp_path, recursive=True)
+    assert len(moves) == 1
+    assert (tmp_path / "Documents" / "notes.txt").is_file()
+    assert (tmp_path / "Images" / "done.png").is_file()
+
+
 def test_recursive_keeps_same_named_files_from_different_folders(tmp_path):
     (tmp_path / "one").mkdir()
     (tmp_path / "two").mkdir()
