@@ -47,13 +47,18 @@ def unique_destination(destination: Path, taken: set[Path] | None = None) -> Pat
     different folders never plan onto the same path.
     """
     taken = taken if taken is not None else set()
-    if destination not in taken and not destination.exists():
+    folded = {path.as_posix().casefold() for path in taken}
+
+    def is_taken(path: Path) -> bool:
+        return path.as_posix().casefold() in folded or path.exists()
+
+    if not is_taken(destination):
         return destination
     stem, suffix = destination.stem, destination.suffix
     counter = 1
     while True:
         candidate = destination.with_name(f"{stem}_{counter}{suffix}")
-        if candidate not in taken and not candidate.exists():
+        if not is_taken(candidate):
             return candidate
         counter += 1
 

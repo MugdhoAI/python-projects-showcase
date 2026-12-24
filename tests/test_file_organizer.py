@@ -197,6 +197,16 @@ def test_recursive_keeps_same_named_files_from_different_folders(tmp_path):
     assert contents == {"one", "two"}
 
 
+def test_recursive_case_only_name_clash_gets_a_suffix(tmp_path):
+    (tmp_path / "one").mkdir()
+    (tmp_path / "two").mkdir()
+    (tmp_path / "one" / "Notes.txt").write_text("one", encoding="utf-8")
+    (tmp_path / "two" / "notes.txt").write_text("two", encoding="utf-8")
+    organize_directory(tmp_path, recursive=True)
+    names = sorted(path.name for path in (tmp_path / "Documents").iterdir())
+    assert names == ["Notes.txt", "notes_1.txt"]
+
+
 def test_cli_prints_per_category_summary(tmp_path, capsys):
     make_files(tmp_path, ["a.png", "b.png", "c.txt"])
     assert main([str(tmp_path)]) == 0
