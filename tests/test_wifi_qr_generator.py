@@ -110,6 +110,20 @@ def test_save_qr_png_without_qrcode(monkeypatch, tmp_path):
         )
 
 
+def test_save_qr_png_creates_output_folder(monkeypatch, tmp_path):
+    import types
+    from pathlib import Path
+
+    fake = types.ModuleType("qrcode")
+    fake.make = lambda payload: types.SimpleNamespace(
+        save=lambda path: Path(path).write_bytes(b"png")
+    )
+    monkeypatch.setitem(sys.modules, "qrcode", fake)
+    target = tmp_path / "qr" / "nested" / "wifi.png"
+    save_qr_png("WIFI:T:WPA;S:Net;P:password1;H:false;;", str(target))
+    assert target.read_bytes() == b"png"
+
+
 def test_cli_reports_unwritable_output(monkeypatch, capsys):
     import wifi_qr_generator
 

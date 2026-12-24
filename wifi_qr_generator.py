@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
 # Characters that must be escaped inside a WIFI: field value.
 SPECIAL_CHARS = '\\;,":'
@@ -102,7 +103,10 @@ def save_qr_png(payload: str, output_path: str) -> None:
         raise RuntimeError(
             "saving a PNG needs the optional 'qrcode' package: pip install qrcode"
         ) from exc
-    qrcode.make(payload).save(output_path)
+    output = Path(output_path)
+    if output.parent != Path("."):
+        output.parent.mkdir(parents=True, exist_ok=True)
+    qrcode.make(payload).save(str(output))
 
 
 def main(argv: list[str] | None = None) -> int:
