@@ -85,7 +85,9 @@ def plan_moves(
     for entry in entries:
         if not entry.is_file():
             continue
-        if not include_hidden and entry.name.startswith("."):
+        if not include_hidden and any(
+            part.startswith(".") for part in entry.relative_to(directory).parts
+        ):
             continue
         if recursive and _already_organized(directory, entry):
             continue

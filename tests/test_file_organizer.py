@@ -129,6 +129,26 @@ def test_dry_run_keeps_empty_directories(tmp_path):
     assert (tmp_path / "nested" / "photo.png").is_file()
 
 
+def test_recursive_skips_hidden_directories(tmp_path):
+    (tmp_path / ".git" / "hooks").mkdir(parents=True)
+    (tmp_path / ".git" / "config").write_text("x", encoding="utf-8")
+    (tmp_path / ".git" / "hooks" / "pre-commit").write_text("x", encoding="utf-8")
+    make_files(tmp_path, ["top.png"])
+    moves = organize_directory(tmp_path, recursive=True)
+    assert len(moves) == 1
+    assert (tmp_path / ".git" / "config").is_file()
+    assert (tmp_path / ".git" / "hooks" / "pre-commit").is_file()
+    assert (tmp_path / "Images" / "top.png").is_file()
+
+
+def test_recursive_include_hidden_enters_hidden_directories(tmp_path):
+    (tmp_path / ".config").mkdir()
+    (tmp_path / ".config" / "notes.txt").write_text("x", encoding="utf-8")
+    moves = organize_directory(tmp_path, recursive=True, include_hidden=True)
+    assert len(moves) == 1
+    assert (tmp_path / "Documents" / "notes.txt").is_file()
+
+
 def test_recursive_organizes_nested_files(tmp_path):
     (tmp_path / "nested" / "deep").mkdir(parents=True)
     (tmp_path / "nested" / "photo.png").write_text("x", encoding="utf-8")
